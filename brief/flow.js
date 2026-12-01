@@ -419,6 +419,10 @@
     html += `<h2 class="fl-panel__title">${esc(d.title || '')}</h2>`;
     if (d.hint) html += `<p class="fl-panel__hint">${esc(d.hint)}</p>`;
     if (d.body) html += `<p class="fl-panel__hint">${esc(d.body)}</p>`;
+    // Indonesian text from i18n.js, so translations can be checked here
+    const idn = g.type === 'send' ? null : E.node(g.id, { lang: 'id' });
+    const idOpts = idn ? E.getOptions(idn, { lang: 'id' }) : [];
+    if (idn && idn.title !== d.title) html += `<p class="fl-panel__id"><b>ID</b> ${esc(idn.title)}${idn.hint && idn.hint !== d.hint ? `<br /><i>${esc(idn.hint)}</i>` : ''}</p>`;
 
     if (d.type === 'text') {
       html += `<label class="fl-field">What-if answer<input type="text" id="simText" value="${esc(sim[d.key] || '')}" placeholder="${esc(d.placeholder || '')}" /></label>`;
@@ -437,6 +441,11 @@
           (pn ? `<span class="fl-opt__price">${esc(pn)}</span>` : '') +
           (o.tip ? `<span class="fl-opt__tip"><b>Idea:</b> ${esc(o.tip)}</span>` : '') +
           (o.adds ? `<span class="fl-opt__adds">pre-ticks: ${o.adds.map((f) => esc(B.featureList[f].label)).join(', ')}</span>` : '') +
+          (() => {
+            const io = idOpts.find((x) => x.id === o.id);
+            if (!io || (io.label === o.label && io.tip === o.tip)) return '';
+            return `<span class="fl-opt__idn"><b>ID</b> ${esc(io.label)}${io.tip && io.tip !== o.tip ? ` · ${esc(io.tip)}` : ''}</span>`;
+          })() +
           `<span class="fl-opt__wa">WhatsApp: ${esc(o.wa)}</span>` +
           `</button></li>`;
       });
@@ -500,11 +509,11 @@
     if (!answers.features) answers.features = E.suggestedFeatures(answers);
     const est = E.estimate(answers);
     const ideas = E.suggestions(answers);
-    const qs = [...path].filter((id) => graph.nodes[id] && ['text', 'choice', 'multi'].includes(graph.nodes[id].type));
+    const qs = [...path].filter((id) => B.nodes[id] && E.isQuestion(B.nodes[id]));
     simBox.innerHTML =
       `<p class="fl-sim__label">What-if${P.confirmed ? '' : ' · placeholder prices'}</p>` +
       `<p class="fl-sim__price">${esc(E.fmtPrice(est.price))}</p>` +
-      `<p class="fl-sim__meta">${esc(B.siteTypes[est.type].label)} · ${esc(E.fmtWeeks(est.weeks))} · ${qs.length} questions on this path · ${ideas.length} idea${ideas.length === 1 ? "" : "s"}</p>` +
+      `<p class="fl-sim__meta">${esc(E.siteTypeLabel(est.type, answers))} · ${esc(E.fmtWeeks(est.weeks, answers))} · ${qs.length} questions on this path · ${ideas.length} idea${ideas.length === 1 ? "" : "s"}</p>` +
       (sim.features ? '' : `<p class="fl-sim__meta">Features: pre-ticked from answers</p>`);
   }
 

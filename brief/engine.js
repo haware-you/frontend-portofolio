@@ -2,20 +2,62 @@
    Brief engine: routing, progress, estimate, suggestions and the
    WhatsApp message. Pure functions over window.BRIEF and an
    `answers` object; used by the questionnaire and the flow canvas.
+   The language comes from answers.lang ('en' or 'id'); texts for
+   it are overlaid from i18n.js, falling back to English.
    ============================================================ */
 
 (function () {
   const B = window.BRIEF;
 
+  /* ---------- Language ---------- */
+  function lang(answers) {
+    return answers && answers.lang === 'id' ? 'id' : 'en';
+  }
+  function pack(answers) {
+    return (B.i18n && B.i18n[lang(answers)]) || {};
+  }
+  function ui(answers, key, vars) {
+    const en = (B.i18n && B.i18n.en.ui) || {};
+    let s = (pack(answers).ui || {})[key];
+    if (s === undefined) s = en[key] !== undefined ? en[key] : key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+    return s;
+  }
+
+  /* A node with its texts in the answers' language */
+  function node(id, answers) {
+    const base = B.nodes[id];
+    const over = (pack(answers).nodes || {})[id];
+    const n = Object.assign({ id }, base);
+    if (!over) return n;
+    Object.keys(over).forEach((k) => {
+      if (k === 'options' || k === 'descriptions') return;
+      n[k] = over[k];
+    });
+    if (base.options && over.options) {
+      n.options = base.options.map((o) => Object.assign({}, o, over.options[o.id]));
+    }
+    if (over.descriptions) n.descriptions = Object.assign({}, base.descriptions, over.descriptions);
+    return n;
+  }
+
+  function listLabel(list, id, answers) {
+    const over = (pack(answers)[list] || {})[id];
+    return (over && over.label) || B[list][id].label;
+  }
+  const siteTypeLabel = (id, answers) => listLabel('siteTypes', id, answers);
+  const featureLabel = (id, answers) => listLabel('featureList', id, answers);
+
   /* Options for a node, including ones built from a shared list */
-  function getOptions(node) {
-    if (node.options) return node.options;
-    if (node.optionsFrom) {
-      return Object.entries(B[node.optionsFrom]).map(([id, o]) => ({
+  function getOptions(n, answers) {
+    if (n.options) return n.options;
+    if (n.optionsFrom) {
+      return Object.entries(B[n.optionsFrom]).map(([id, o]) => ({
         id,
-        label: o.label,
+        label: listLabel(n.optionsFrom, id, answers),
+        enLabel: o.label,
         wa: o.wa,
-        desc: node.descriptions ? node.descriptions[id] : undefined,
+        desc: n.descriptions ? n.descriptions[id] : undefined,
       }));
     }
     return [];
@@ -23,20 +65,24 @@
 
   /* An answer is only valid if it still matches this node's options
      (the five `problems_*` nodes share one key). */
-  function getAnswer(node, answers) {
-    const v = answers[node.key];
+  function getAnswer(n, answers) {
+    const v = answers[n.key];
     if (v === undefined || v === null) return v;
-    if (node.type === 'text') return v;
-    const ids = getOptions(node).map((o) => o.id);
-    if (node.type === 'multi') return Array.isArray(v) ? v.filter((x) => ids.includes(x)) : undefined;
+    if (n.type === 'text') return v;
+    const ids = getOptions(n).map((o) => o.id);
+    if (n.type === 'multi') return Array.isArray(v) ? v.filter((x) => ids.includes(x)) : undefined;
     return ids.includes(v) ? v : undefined;
   }
 
-  function isAnswered(node, answers) {
-    if (node.type === 'intro' || node.type === 'result') return false;
-    const v = getAnswer(node, answers);
-    if (node.type === 'multi') return Array.isArray(v); // an empty pick still counts
+  function isAnswered(n, answers) {
+    if (n.type === 'intro' || n.type === 'result') return false;
+    const v = getAnswer(n, answers);
+    if (n.type === 'multi') return Array.isArray(v); // an empty pick still counts
     return v !== undefined && v !== '';
+  }
+
+  function isQuestion(n) {
+    return !['intro', 'result'].includes(n.type) && !n.meta;
   }
 
   function matches(when, answers) {
@@ -48,10 +94,10 @@
 
   /* Next node id. Rules are checked in order; a rule without `when`
      is the default. */
-  function resolveNext(node, answers) {
-    if (!node.next) return null;
-    if (typeof node.next === 'string') return node.next;
-    for (const rule of node.next) {
+  function resolveNext(n, answers) {
+    if (!n.next) return null;
+    if (typeof n.next === 'string') return n.next;
+    for (const rule of n.next) {
       if (!rule.when || matches(rule.when, answers)) return rule.to;
     }
     return null;
@@ -67,23 +113,23 @@
     while (id && !seen.has(id)) {
       seen.add(id);
       path.push(id);
-      const node = B.nodes[id];
-      if (node.type === 'result') break;
-      id = resolveNext(node, answers);
+      const n = B.nodes[id];
+      if (n.type === 'result') break;
+      id = resolveNext(n, answers);
     }
     return path;
   }
 
-  /* Option objects picked on the current path */
+  /* Option objects picked on the current path, in the answers' language */
   function pickedOptions(answers) {
     const out = [];
     projectedPath(answers).forEach((id) => {
-      const node = B.nodes[id];
-      if (!node.key || node.type === 'text') return;
-      const v = getAnswer(node, answers);
+      const n = node(id, answers);
+      if (!n.key || n.type === 'text' || n.meta) return;
+      const v = getAnswer(n, answers);
       const ids = Array.isArray(v) ? v : v ? [v] : [];
-      getOptions(node).forEach((o) => {
-        if (ids.includes(o.id)) out.push({ node, option: o });
+      getOptions(n, answers).forEach((o) => {
+        if (ids.includes(o.id)) out.push({ node: n, option: o });
       });
     });
     return out;
@@ -110,20 +156,20 @@
     const P = B.pricing;
     const type = answers.siteType || suggestedSiteType(answers);
     const base = P.base[type];
-    const lines = [{ label: B.siteTypes[type].label, price: base.price }];
+    const lines = [{ label: siteTypeLabel(type, answers), price: base.price }];
     let price = base.price.slice();
     let weeks = base.weeks.slice();
 
     const inPath = projectedPath(answers);
     if (inPath.includes('pages') && answers.pages && P.size.pages[answers.pages][1] > 0) {
       const p = P.size.pages[answers.pages];
-      lines.push({ label: 'Extra pages', price: p });
+      lines.push({ label: ui(answers, 'lineExtraPages'), price: p });
       price = add(price, p);
       weeks = add(weeks, [1, 1]);
     }
     if (inPath.includes('products') && answers.products && P.size.products[answers.products][1] > 0) {
       const p = P.size.products[answers.products];
-      lines.push({ label: 'Larger menu or catalog', price: p });
+      lines.push({ label: ui(answers, 'lineBiggerCatalog'), price: p });
       price = add(price, p);
       weeks = add(weeks, [0, 1]);
     }
@@ -134,7 +180,7 @@
       if (!cfg) return;
       featureWeeks += cfg.weeks;
       if (cfg.price[1] === 0) return;
-      lines.push({ label: B.featureList[f].label, price: cfg.price });
+      lines.push({ label: featureLabel(f, answers), price: cfg.price });
       price = add(price, cfg.price);
     });
     weeks = add(weeks, [Math.floor(featureWeeks), Math.ceil(featureWeeks)]);
@@ -142,20 +188,16 @@
     const rush = answers.deadline === 'rush';
     if (rush) {
       const extra = mul(price, P.rush - 1);
-      lines.push({ label: 'Rush (live within 2 weeks)', price: extra });
+      lines.push({ label: ui(answers, 'lineRush'), price: extra });
       price = add(price, extra);
     }
 
     if (answers.content === 'none') weeks = add(weeks, P.contentMissingWeeks);
     if (answers.content === 'some') weeks = add(weeks, [0, 1]);
 
-    let domain = null;
     if (answers.domain === 'no' || answers.domain === 'unsure') {
-      domain = P.domain.price;
-      lines.push({
-        label: answers.domain === 'unsure' ? 'Domain + hosting, first year (if needed)' : 'Domain + hosting, first year',
-        price: domain,
-      });
+      const domain = P.domain.price;
+      lines.push({ label: ui(answers, answers.domain === 'unsure' ? 'lineDomainMaybe' : 'lineDomain'), price: domain });
       price = add(price, domain);
     }
 
@@ -184,22 +226,23 @@
     const est = estimate(answers);
 
     if (answers.siteType && answers.siteType !== suggestedSiteType(answers)) {
-      const s = B.siteTypes[suggestedSiteType(answers)].label.toLowerCase();
-      out.push({ kind: 'plan', text: `Most businesses like yours start with a ${s}. Your choice works too; it's worth a quick talk about which fits first.` });
+      const label = siteTypeLabel(suggestedSiteType(answers), answers);
+      const type = label.charAt(0).toLowerCase() + label.slice(1);
+      out.push({ kind: 'plan', text: ui(answers, 'sugOtherType', { type }) });
     }
 
     if (est.rush && est.weeks[0] > 2) {
-      out.push({ kind: 'warn', text: `Two weeks is tight for this scope (usually ${fmtWeeks(est.weeks)}). Launch the core pages first and add the rest after.` });
+      out.push({ kind: 'warn', text: ui(answers, 'sugRushTight', { weeks: fmtWeeks(est.weeks, answers) }) });
     }
 
     const budget = getOptions(B.nodes.budget).find((o) => o.id === answers.budget);
     if (budget && budget.max && est.price[0] > budget.max) {
       const core = estimate(Object.assign({}, answers, { features: (answers.features || []).filter((f) => B.pricing.features[f].price[1] === 0), deadline: 'flex' }));
       if (core.price[0] <= budget.max) {
-        out.push({ kind: 'plan', text: `This is above your budget. Build it in two steps: launch the core site first (about ${fmtPrice(core.price)}) and add features later.` });
+        out.push({ kind: 'plan', text: ui(answers, 'sugTwoSteps', { price: fmtPrice(core.price) }) });
       } else {
         const lp = estimate(Object.assign({}, answers, { siteType: 'landing', features: [], deadline: 'flex' }));
-        out.push({ kind: 'plan', text: `This is above your budget. A one-page site (about ${fmtPrice(lp.price)}) is a solid start and can grow into the full site later.` });
+        out.push({ kind: 'plan', text: ui(answers, 'sugOnePage', { price: fmtPrice(lp.price) }) });
       }
     }
     return out;
@@ -213,30 +256,32 @@
     if (p[0] === p[1]) return fmtRp(p[0]);
     return `${fmtRp(p[0])} – ${fmtRp(p[1])}`;
   }
-  function fmtWeeks(w) {
-    return w[0] === w[1] ? `${w[0]} week${w[0] === 1 ? '' : 's'}` : `${w[0]}–${w[1]} weeks`;
+  function fmtWeeks(w, answers) {
+    if (w[0] === w[1]) return `${w[0]} ${ui(answers, w[0] === 1 ? 'week' : 'weeks')}`;
+    return `${w[0]}–${w[1]} ${ui(answers, 'weeks')}`;
   }
   function fill(text, answers) {
-    return text.replace(/\{(\w+)\}/g, (_, k) => (answers[k] ? String(answers[k]).trim() : 'your business'));
+    return text.replace(/\{(\w+)\}/g, (_, k) => (answers[k] ? String(answers[k]).trim() : ui(answers, 'yourBusiness')));
   }
 
-  /* ---------- WhatsApp hand-off (Indonesian, per DESIGN.md) ---------- */
+  /* ---------- WhatsApp hand-off, in the chosen language ---------- */
   function waMessage(answers) {
-    const lines = ['Halo Hawaree, saya sudah isi form estimasi website.', ''];
-    projectedPath(answers).forEach((id) => {
-      const node = B.nodes[id];
-      if (!node.waLabel) return;
-      const v = getAnswer(node, answers);
+    const id = lang(answers) === 'id';
+    const lines = [ui(answers, 'waIntro'), ''];
+    projectedPath(answers).forEach((nid) => {
+      const n = node(nid, answers);
+      if (!n.waLabel || n.meta) return;
+      const v = getAnswer(n, answers);
       let text;
-      if (node.type === 'text') text = v;
+      if (n.type === 'text') text = v;
       else {
         const ids = Array.isArray(v) ? v : v ? [v] : [];
-        text = getOptions(node).filter((o) => ids.includes(o.id)).map((o) => o.wa).join(', ');
+        text = getOptions(n, answers).filter((o) => ids.includes(o.id)).map((o) => (id ? o.wa : o.label)).join(', ');
       }
-      lines.push(`${node.waLabel}: ${text || '-'}`);
+      lines.push(`${n.waLabel}: ${text || '-'}`);
     });
     const est = estimate(answers);
-    lines.push('', `Estimasi dari form: ${fmtPrice(est.price)}, sekitar ${est.weeks[0]}–${est.weeks[1]} minggu`);
+    lines.push('', ui(answers, 'waEstimate', { price: fmtPrice(est.price), weeks: fmtWeeks(est.weeks, answers) }));
     return lines.join('\n');
   }
 
@@ -245,7 +290,8 @@
   }
 
   window.BriefEngine = {
-    getOptions, getAnswer, isAnswered, resolveNext, projectedPath, matches,
+    lang, ui, node, siteTypeLabel, featureLabel,
+    getOptions, getAnswer, isAnswered, isQuestion, resolveNext, projectedPath, matches,
     suggestedFeatures, suggestedSiteType, estimate, suggestions,
     fmtPrice, fmtWeeks, fill, waMessage, waLink,
   };

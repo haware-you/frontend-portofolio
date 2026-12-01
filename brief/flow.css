@@ -178,6 +178,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .fl-opt__price { font-size: 0.75rem; color: var(--gold); font-variant-numeric: tabular-nums; }
 .fl-opt__tip { font-family: var(--font-serif); font-size: 0.82rem; line-height: 1.45; color: var(--cream); opacity: 0.85; }
 .fl-opt__tip b { font-family: var(--font-ui); font-weight: 600; color: var(--red); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.fl-panel__id, .fl-opt__idn { font-family: var(--font-serif); font-size: 0.82rem; line-height: 1.45; color: var(--cream); opacity: 0.75; }
+.fl-panel__id { margin-bottom: 0.4rem; }
+.fl-panel__id b, .fl-opt__idn b { font-family: var(--font-ui); font-size: 0.66rem; letter-spacing: 0.1em; color: var(--gold); margin-right: 0.3em; }
 .fl-opt__adds, .fl-opt__wa { font-size: 0.72rem; color: var(--muted); }
 
 .fl-field { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.9rem; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }

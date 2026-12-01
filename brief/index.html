@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Website Price Estimate | Hawaree</title>
-  <meta name="description" content="Answer 10 short questions and get a price range, a timeline and ideas for your business website. Then send the brief to Hawaree on WhatsApp." />
+  <meta name="description" content="Answer 10 short questions and get a price range, a timeline and ideas for your business website, in English or Bahasa Indonesia. Then send the brief to Hawaree on WhatsApp." />
   <meta name="theme-color" content="#e6380f" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Hawaree" />
@@ -22,7 +22,10 @@
 
   <header class="bf-top">
     <a class="bf-logo" href="../">HAWAREE<sup>®</sup></a>
-    <span class="bf-count" id="stepCount" aria-live="polite"></span>
+    <div class="bf-top__right">
+      <span class="bf-count" id="stepCount" aria-live="polite"></span>
+      <button type="button" class="bf-lang" id="langSwitch" hidden>ID</button>
+    </div>
   </header>
 
   <main class="bf-stage" id="stage"></main>
@@ -37,6 +40,7 @@
   </nav>
 
   <script src="flow-data.js"></script>
+  <script src="i18n.js"></script>
   <script src="engine.js"></script>
   <script src="brief.js"></script>
 </body>

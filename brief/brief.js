@@ -1,7 +1,8 @@
 /* ============================================================
-   Brief questionnaire: one question per screen, progress bar,
-   keyboard shortcuts, live suggestions, estimate at the end.
-   Flow and prices live in flow-data.js; logic in engine.js.
+   Brief questionnaire: language choice, then one question per
+   screen with a progress bar, keyboard shortcuts, live ideas and
+   an estimate at the end.
+   Flow and prices: flow-data.js. Texts: i18n.js. Logic: engine.js.
    ============================================================ */
 
 (function () {
@@ -14,14 +15,22 @@
   const progress = document.getElementById('progress');
   const progressBar = document.getElementById('progressBar');
   const stepCount = document.getElementById('stepCount');
+  const langSwitch = document.getElementById('langSwitch');
   const navPrev = document.getElementById('navPrev');
   const navNext = document.getElementById('navNext');
 
-  let state = { answers: {}, history: [], current: B.start };
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(STORE));
   } catch (e) { /* storage blocked: start fresh */ }
+
+  /* A returning visitor who already chose a language starts on the
+     intro in that language; the intro offers to continue. */
+  const knownLang = saved && saved.answers && saved.answers.lang;
+  let state = knownLang
+    ? { answers: { lang: knownLang }, history: [B.start], current: 'intro' }
+    : { answers: {}, history: [], current: B.start };
+  const canResume = saved && saved.current && !['lang', 'intro'].includes(saved.current) && B.nodes[saved.current];
 
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
@@ -38,19 +47,38 @@
     return n;
   };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const t = (key, vars) => E.ui(state.answers, key, vars);
+  const current = () => E.node(state.current, state.answers);
+
+  /* ---------- Language ---------- */
+  function applyLang() {
+    document.documentElement.lang = t('htmlLang');
+    document.title = t('pageTitle');
+    navPrev.setAttribute('aria-label', t('prev'));
+    navNext.setAttribute('aria-label', t('next'));
+    const chosen = !!state.answers.lang;
+    langSwitch.hidden = !chosen || state.current === B.start;
+    langSwitch.textContent = t('switchTo');
+    langSwitch.setAttribute('aria-label', t('switchLabel'));
+  }
+
+  langSwitch.addEventListener('click', () => {
+    state.answers.lang = E.lang(state.answers) === 'id' ? 'en' : 'id';
+    save();
+    render('none');
+  });
 
   /* ---------- Progress ---------- */
   function questionIds(path) {
-    return path.filter((id) => !['intro', 'result'].includes(B.nodes[id].type));
+    return path.filter((id) => E.isQuestion(B.nodes[id]));
   }
 
   function updateProgress() {
-    const path = E.projectedPath(state.answers);
-    const qs = questionIds(path);
+    const qs = questionIds(E.projectedPath(state.answers));
     const node = B.nodes[state.current];
     let pct;
-    if (node.type === 'intro') pct = 0;
-    else if (node.type === 'result') pct = 100;
+    if (node.type === 'result') pct = 100;
+    else if (!E.isQuestion(node)) pct = 0;
     else {
       // answered questions on the projected path / all questions on it
       const done = qs.filter((id) => E.isAnswered(B.nodes[id], state.answers) && id !== state.current).length;
@@ -60,7 +88,7 @@
     progress.setAttribute('aria-valuenow', String(pct));
 
     const qi = qs.indexOf(state.current);
-    stepCount.textContent = qi >= 0 ? `${qi + 1} / ${qs.length}` : node.type === 'result' ? 'Done' : '';
+    stepCount.textContent = qi >= 0 ? `${qi + 1} / ${qs.length}` : node.type === 'result' ? t('done') : '';
 
     navPrev.disabled = state.history.length === 0;
     navNext.disabled = !canAdvance();
@@ -78,8 +106,7 @@
   /* ---------- Navigation ---------- */
   function go(id, dir) {
     state.current = id;
-    const node = B.nodes[id];
-    if (node.key === 'features' && !state.answers._featuresTouched) {
+    if (B.nodes[id].key === 'features' && !state.answers._featuresTouched) {
       state.answers.features = E.suggestedFeatures(state.answers);
     }
     save();
@@ -105,8 +132,10 @@
   }
 
   function restart() {
-    state = { answers: {}, history: [], current: B.start };
+    // keep the language; everything else starts again
+    state = { answers: { lang: state.answers.lang }, history: [B.start], current: 'intro' };
     clearSave();
+    save();
     render('down');
   }
 
@@ -123,59 +152,62 @@
 
   /* ---------- Rendering ---------- */
   function render(dir) {
-    const node = B.nodes[state.current];
-    const screen = el('section', `bf-screen bf-screen--${node.type}`);
+    const node = current();
+    const screen = el('section', `bf-screen bf-screen--${node.type}${node.meta ? ' bf-screen--meta' : ''}`);
     screen.setAttribute('aria-labelledby', 'q-title');
 
     const builders = { intro: buildIntro, text: buildText, choice: buildChoice, multi: buildMulti, result: buildResult };
     builders[node.type](screen, node);
 
-    const old = stage.querySelectorAll('.bf-screen');
-    old.forEach((o) => {
+    const animate = dir !== 'none' && !reducedMotion;
+    stage.querySelectorAll('.bf-screen').forEach((o) => {
       o.removeAttribute('aria-labelledby');
-      o.querySelectorAll('[id="q-title"]').forEach((t) => t.removeAttribute('id'));
-      o.classList.add('is-leaving', `is-leave-${dir}`);
+      o.querySelectorAll('[id="q-title"]').forEach((x) => x.removeAttribute('id'));
       o.setAttribute('aria-hidden', 'true');
       o.inert = true;
-      setTimeout(() => o.remove(), reducedMotion ? 0 : 520);
+      if (!animate) return o.remove();
+      o.classList.add('is-leaving', `is-leave-${dir}`);
+      setTimeout(() => o.remove(), 520);
     });
 
-    screen.classList.add(`is-enter-${dir}`);
+    if (animate) screen.classList.add(`is-enter-${dir}`);
     stage.appendChild(screen);
-    requestAnimationFrame(() => requestAnimationFrame(() => screen.classList.remove(`is-enter-${dir}`)));
+    if (animate) requestAnimationFrame(() => requestAnimationFrame(() => screen.classList.remove(`is-enter-${dir}`)));
 
+    applyLang();
     updateProgress();
     const focusTarget = screen.querySelector('[data-autofocus]') || screen.querySelector('h1');
-    setTimeout(() => focusTarget && focusTarget.focus({ preventScroll: true }), reducedMotion ? 0 : 380);
+    setTimeout(() => focusTarget && focusTarget.focus({ preventScroll: true }), animate ? 380 : 0);
   }
 
   function header(screen, node) {
-    const qs = questionIds(E.projectedPath(state.answers));
-    const n = qs.indexOf(state.current) + 1;
     const wrap = el('div', 'bf-q');
-    wrap.appendChild(el('span', 'bf-q__num', `${n}<span aria-hidden="true"> →</span>`));
+    if (!node.meta) {
+      const n = questionIds(E.projectedPath(state.answers)).indexOf(state.current) + 1;
+      wrap.appendChild(el('span', 'bf-q__num', `${n}<span aria-hidden="true"> →</span>`));
+    }
     const h = el('h1', 'bf-q__title', esc(E.fill(node.title, state.answers)));
     h.id = 'q-title';
     h.tabIndex = -1;
     wrap.appendChild(h);
     if (node.hint) wrap.appendChild(el('p', 'bf-q__hint', esc(node.hint)));
-    if (node.optional) wrap.querySelector('.bf-q__hint') || wrap.appendChild(el('p', 'bf-q__hint', 'Optional.'));
+    else if (node.optional) wrap.appendChild(el('p', 'bf-q__hint', esc(t('optional'))));
     screen.appendChild(wrap);
     return wrap;
   }
 
-  function okButton(label = 'OK') {
+  function okButton(label) {
     const row = el('div', 'bf-ok');
-    const btn = el('button', 'bf-btn', `${esc(label)} <span aria-hidden="true">✓</span>`);
+    const btn = el('button', 'bf-btn', `${esc(label || t('ok'))} <span aria-hidden="true">✓</span>`);
     btn.type = 'button';
     btn.addEventListener('click', next);
     row.appendChild(btn);
-    row.appendChild(el('span', 'bf-ok__hint', 'press <strong>Enter ↵</strong>'));
+    row.appendChild(el('span', 'bf-ok__hint', t('pressEnter')));
     return row;
   }
 
   function buildIntro(screen, node) {
-    screen.appendChild(el('p', 'bf-eyebrow', 'Website estimate'));
+    screen.appendChild(el('p', 'bf-eyebrow', esc(t('eyebrowIntro'))));
     const h = el('h1', 'bf-intro__title', esc(node.title));
     h.id = 'q-title';
     h.tabIndex = -1;
@@ -183,26 +215,27 @@
     screen.appendChild(el('p', 'bf-intro__body', esc(node.body)));
 
     const row = el('div', 'bf-ok');
-    const resume = saved && saved.current && saved.current !== B.start && B.nodes[saved.current];
     const start = el('button', 'bf-btn bf-btn--big', `${esc(node.cta)} <span aria-hidden="true">→</span>`);
     start.type = 'button';
     start.dataset.autofocus = '';
     start.addEventListener('click', () => {
-      state = { answers: {}, history: [], current: B.start };
+      state = { answers: { lang: state.answers.lang }, history: state.history.slice(), current: 'intro' };
       next();
     });
     row.appendChild(start);
-    if (resume) {
-      const cont = el('button', 'bf-btn bf-btn--ghost', 'Continue where I left off');
+    if (canResume && saved) {
+      const cont = el('button', 'bf-btn bf-btn--ghost', esc(t('continue')));
       cont.type = 'button';
       cont.addEventListener('click', () => {
+        const lang = state.answers.lang;
         state = saved;
+        state.answers.lang = lang; // the language picked just now wins
         saved = null;
         render('up');
       });
       row.appendChild(cont);
     } else {
-      row.appendChild(el('span', 'bf-ok__hint', 'press <strong>Enter ↵</strong>'));
+      row.appendChild(el('span', 'bf-ok__hint', t('pressEnter')));
     }
     screen.appendChild(row);
   }
@@ -214,7 +247,7 @@
     const input = el('input', 'bf-text__input');
     input.type = 'text';
     input.name = node.key;
-    input.placeholder = node.placeholder || 'Type your answer here…';
+    input.placeholder = node.placeholder || t('typeHere');
     input.autocomplete = node.key === 'name' ? 'organization' : 'off';
     input.maxLength = 80;
     input.value = state.answers[node.key] || '';
@@ -239,6 +272,7 @@
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(selected));
     btn.dataset.key = LETTERS[i];
+    btn.dataset.id = o.id;
     btn.innerHTML =
       `<kbd class="bf-opt__key" aria-hidden="true">${LETTERS[i]}</kbd>` +
       `<span class="bf-opt__text"><span class="bf-opt__label">${esc(o.label)}</span>` +
@@ -260,31 +294,32 @@
     if (!option || !option.tip) return;
     const card = el('div', 'bf-tip');
     card.dataset.for = option.id;
-    card.innerHTML = `<span class="bf-tip__label">Idea</span><p>${esc(option.tip)}</p>`;
+    card.innerHTML = `<span class="bf-tip__label">${esc(t('idea'))}</span><p>${esc(option.tip)}</p>`;
     box.prepend(card);
   }
 
+  const badge = () => `<span class="bf-badge">${esc(t('suggested'))}</span>`;
+
   function buildChoice(screen, node) {
     header(screen, node);
-    const options = E.getOptions(node);
+    const options = E.getOptions(node, state.answers);
     const list = el('div', 'bf-opts');
     list.setAttribute('role', 'group');
     list.setAttribute('aria-labelledby', 'q-title');
-    const current = E.getAnswer(node, state.answers);
+    const picked = E.getAnswer(node, state.answers);
     const suggested = node.suggestBy ? E.suggestedSiteType(state.answers) : null;
     const tips = tipBox();
 
     options.forEach((o, i) => {
-      const badge = o.id === suggested ? '<span class="bf-badge">Suggested</span>' : '';
-      const btn = optionButton(o, i, current === o.id, badge);
+      const btn = optionButton(o, i, picked === o.id, o.id === suggested ? badge() : '');
       if (i === 0) btn.dataset.autofocus = '';
       btn.addEventListener('click', () => pickChoice(node, o, list, tips));
       list.appendChild(btn);
     });
     screen.appendChild(list);
     screen.appendChild(tips);
-    if (current) showTip(tips, options.find((o) => o.id === current), true);
-    if (node.optional) screen.appendChild(okButton('Skip'));
+    if (picked) showTip(tips, options.find((o) => o.id === picked), true);
+    if (node.optional) screen.appendChild(okButton(t('skip')));
   }
 
   let advanceTimer;
@@ -292,14 +327,20 @@
     state.answers[node.key] = option.id;
     save();
     list.querySelectorAll('.bf-opt').forEach((b) => {
-      const on = b.dataset.key === LETTERS[E.getOptions(node).indexOf(option)];
+      const on = b.dataset.id === option.id;
       b.setAttribute('aria-pressed', String(on));
       b.classList.toggle('is-blink', on && !reducedMotion);
     });
-    updateProgress();
     clearTimeout(advanceTimer);
-    // an option with an idea waits a moment longer so it can be read,
-    // and the client moves on with OK
+
+    // the language screen switches the page language straight away
+    if (node.key === 'lang') {
+      applyLang();
+      advanceTimer = setTimeout(next, reducedMotion ? 150 : 420);
+      return;
+    }
+    updateProgress();
+    // an option with an idea waits so the idea can be read; OK moves on
     if (option.tip) {
       showTip(tips, option, true);
       if (!list.parentElement.querySelector('.bf-ok')) list.parentElement.appendChild(okButton());
@@ -311,17 +352,16 @@
 
   function buildMulti(screen, node) {
     header(screen, node);
-    const options = E.getOptions(node);
+    const options = E.getOptions(node, state.answers);
     const list = el('div', 'bf-opts bf-opts--multi');
     list.setAttribute('role', 'group');
     list.setAttribute('aria-labelledby', 'q-title');
-    const current = new Set(E.getAnswer(node, state.answers) || []);
+    const picked = new Set(E.getAnswer(node, state.answers) || []);
     const suggested = node.prefillFrom ? new Set(E.suggestedFeatures(state.answers)) : new Set();
     const tips = tipBox();
 
     options.forEach((o, i) => {
-      const badge = suggested.has(o.id) ? '<span class="bf-badge">Suggested</span>' : '';
-      const btn = optionButton(o, i, current.has(o.id), badge);
+      const btn = optionButton(o, i, picked.has(o.id), suggested.has(o.id) ? badge() : '');
       if (i === 0) btn.dataset.autofocus = '';
       btn.addEventListener('click', () => {
         const set = new Set(E.getAnswer(node, state.answers) || []);
@@ -332,7 +372,7 @@
         if (node.key === 'features') state.answers._featuresTouched = true;
         btn.setAttribute('aria-pressed', String(on));
         if (on) showTip(tips, o, false);
-        else tips.querySelectorAll(`[data-for="${o.id}"]`).forEach((t) => t.remove());
+        else tips.querySelectorAll(`[data-for="${o.id}"]`).forEach((x) => x.remove());
         save();
         updateProgress();
       });
@@ -340,74 +380,71 @@
     });
     screen.appendChild(list);
     screen.appendChild(tips);
-    options.filter((o) => current.has(o.id)).reverse().forEach((o) => showTip(tips, o, false));
+    options.filter((o) => picked.has(o.id)).reverse().forEach((o) => showTip(tips, o, false));
     screen.appendChild(okButton());
   }
 
-  function buildResult(screen, node) {
+  function buildResult(screen) {
     const a = state.answers;
     const est = E.estimate(a);
     const ideas = E.suggestions(a);
-    const name = a.name ? a.name.trim() : 'your business';
+    const name = a.name ? a.name.trim() : t('yourBusiness');
 
-    screen.appendChild(el('p', 'bf-eyebrow', `Estimate for ${esc(name)}`));
+    screen.appendChild(el('p', 'bf-eyebrow', esc(t('estimateFor', { name }))));
     const h = el('h1', 'bf-price', esc(E.fmtPrice(est.price)));
     h.id = 'q-title';
     h.tabIndex = -1;
     screen.appendChild(h);
-    screen.appendChild(el('p', 'bf-result__meta', `${esc(B.siteTypes[est.type].label)} · about ${esc(E.fmtWeeks(est.weeks))}`));
+    screen.appendChild(el('p', 'bf-result__meta', `${esc(E.siteTypeLabel(est.type, a))} · ${esc(t('about', { weeks: E.fmtWeeks(est.weeks, a) }))}`));
 
-    if (!est.confirmed) {
-      screen.appendChild(el('p', 'bf-notice', '<strong>Sample numbers.</strong> The prices on this page are placeholders and not final yet.'));
-    }
-
-    const grid = el('div', 'bf-result__grid');
-
-    const left = el('div', 'bf-card');
-    left.appendChild(el('h2', 'bf-card__title', "What's in it"));
-    const ul = el('ul', 'bf-lines');
-    est.lines.forEach((l) => {
-      const li = el('li');
-      li.innerHTML = `<span>${esc(l.label)}</span><span>${l.price[1] === 0 ? 'included' : esc(E.fmtPrice(l.price))}</span>`;
-      ul.appendChild(li);
-    });
-    left.appendChild(ul);
-    left.appendChild(el('p', 'bf-card__note', 'This is a range, not a quote. You get the exact price and timeline on WhatsApp before any work starts.'));
-    grid.appendChild(left);
-
-    const right = el('div', 'bf-card bf-card--ideas');
-    right.appendChild(el('h2', 'bf-card__title', `Ideas for ${esc(name)}`));
-    if (ideas.length) {
-      const ol = el('ol', 'bf-ideas');
-      ideas.forEach((s) => ol.appendChild(el('li', `bf-ideas__item bf-ideas__item--${s.kind}`, esc(s.text))));
-      right.appendChild(ol);
-    } else {
-      right.appendChild(el('p', 'bf-card__note', 'Tell me more on WhatsApp and I will suggest where to start.'));
-    }
-    grid.appendChild(right);
+    if (!est.confirmed) screen.appendChild(el('p', 'bf-notice', t('sample')));
 
     // the hand-off sits right under the price, before the details
     const actions = el('div', 'bf-result__actions');
-    const wa = el('a', 'bf-btn bf-btn--big bf-btn--wa', 'Send this brief on WhatsApp <span aria-hidden="true">↗</span>');
+    const wa = el('a', 'bf-btn bf-btn--big bf-btn--wa', `${esc(t('send'))} <span aria-hidden="true">↗</span>`);
     wa.href = E.waLink(a);
     wa.target = '_blank';
     wa.rel = 'noopener';
     wa.dataset.autofocus = '';
     actions.appendChild(wa);
-    actions.appendChild(el('p', 'bf-result__hint', 'WhatsApp opens with your answers already written. Nothing is sent until you press send.'));
+    actions.appendChild(el('p', 'bf-result__hint', esc(t('sendHint'))));
     screen.appendChild(actions);
+
+    const grid = el('div', 'bf-result__grid');
+    const left = el('div', 'bf-card');
+    left.appendChild(el('h2', 'bf-card__title', esc(t('inIt'))));
+    const ul = el('ul', 'bf-lines');
+    est.lines.forEach((l) => {
+      const li = el('li');
+      li.innerHTML = `<span>${esc(l.label)}</span><span>${l.price[1] === 0 ? esc(t('included')) : esc(E.fmtPrice(l.price))}</span>`;
+      ul.appendChild(li);
+    });
+    left.appendChild(ul);
+    left.appendChild(el('p', 'bf-card__note', esc(t('rangeNote'))));
+    grid.appendChild(left);
+
+    const right = el('div', 'bf-card bf-card--ideas');
+    right.appendChild(el('h2', 'bf-card__title', esc(t('ideasFor', { name }))));
+    if (ideas.length) {
+      const ol = el('ol', 'bf-ideas');
+      ideas.forEach((s) => ol.appendChild(el('li', `bf-ideas__item bf-ideas__item--${s.kind}`, esc(s.text))));
+      right.appendChild(ol);
+    } else {
+      right.appendChild(el('p', 'bf-card__note', esc(t('noIdeas'))));
+    }
+    grid.appendChild(right);
     screen.appendChild(grid);
 
     const details = el('details', 'bf-msg');
-    details.appendChild(el('summary', '', 'See the message'));
+    details.appendChild(el('summary', '', esc(t('seeMsg'))));
     details.appendChild(el('pre', 'bf-msg__body', esc(E.waMessage(a))));
     screen.appendChild(details);
 
     const again = el('div', 'bf-result__again');
-    const back = el('button', 'bf-btn bf-btn--ghost', 'Change answers');
+    const back = el('button', 'bf-btn bf-btn--ghost', esc(t('change')));
     back.type = 'button';
     back.addEventListener('click', prev);
-    const reset = el('button', 'bf-btn bf-btn--ghost', 'Start over');
+    const reset = el('button', 'bf-btn bf-btn--ghost', esc(t('restart')));
     reset.type = 'button';
     reset.addEventListener('click', restart);
     again.append(back, reset);
@@ -418,8 +455,9 @@
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const node = B.nodes[state.current];
-    const typing = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
-    const onControl = e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'SUMMARY';
+    const tag = e.target.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    const onControl = tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY';
 
     // Enter on an option: in a multi-select it means OK (Space toggles);
     // on an already-picked single option it moves on

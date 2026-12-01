@@ -129,4 +129,6 @@ A one-question-per-screen questionnaire that ends with a price range, a timeline
 - **Prices in `pricing` are placeholders.** Replace them with real rates, then set `pricing.confirmed: true` to remove the notice.
 - Progress counts questions on the path the current answers lead to, so it can shrink or grow when an answer changes a branch.
 - Ideas must stay generic and honest: no promised results, no numbers, and only services Hawaree offers (no logo or brand design).
-- The questionnaire is in English like the site; the WhatsApp message is in Indonesian.
+- **Two languages.** The first screen asks Bahasa Indonesia or English (Indonesian is listed first, since most clients type in it). An EN/ID button in the top bar switches language at any point without losing answers, and a returning visitor starts in the language they picked before.
+- **`brief/i18n.js` holds the texts per language**, overlaid on `flow-data.js` by node id and option id. English lives in `flow-data.js`; Indonesian overrides it in `i18n.js`. Anything missing falls back to English. When you add or change a question, option or idea, update both files. The flow canvas shows the Indonesian text under each node and option, so you can check it there.
+- The WhatsApp message follows the chosen language. This is the one exception to "Indonesian in the WhatsApp template": a client who picked English gets a message they can read.

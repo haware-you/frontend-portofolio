@@ -19,15 +19,15 @@
                                             the rule without `when` is
                                             the default
    Options
-     label   English, shown on the site
-     wa      Indonesian, used in the WhatsApp message
+     label   English text (Indonesian text is in i18n.js)
+     wa      short Indonesian label for the WhatsApp message
      tip     suggestion shown live when the option is picked
      adds    feature ids pre-selected on the features step
    ============================================================ */
 
 window.BRIEF = {
   whatsapp: '6285314851480',
-  start: 'intro',
+  start: 'lang',
 
   /* ----------------------------------------------------------
      PRICES AND DURATIONS: PLACEHOLDERS, NOT CONFIRMED.
@@ -96,6 +96,21 @@ window.BRIEF = {
   },
 
   nodes: {
+    // first screen; `meta` keeps it out of the question count and the
+    // WhatsApp message. Texts for each language live in i18n.js.
+    lang: {
+      type: 'choice',
+      key: 'lang',
+      meta: true,
+      title: 'Pilih bahasa',
+      hint: 'Choose your language',
+      options: [
+        { id: 'id', label: 'Bahasa Indonesia', wa: 'Bahasa Indonesia' },
+        { id: 'en', label: 'English', wa: 'English' },
+      ],
+      next: 'intro',
+    },
+
     intro: {
       type: 'intro',
       title: 'Get a price estimate for your website',
