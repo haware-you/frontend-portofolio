@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Price Estimate | Hawaree</title>
+  <meta name="description" content="Answer 10 short questions and get a price range, a timeline and ideas for your business website. Then send the brief to Hawaree on WhatsApp." />
+  <meta name="theme-color" content="#e6380f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Hawaree" />
+  <meta property="og:title" content="Website Price Estimate | Hawaree" />
+  <meta property="og:description" content="10 short questions, a price range and ideas for your business website." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="brief.css" />
+</head>
+<body>
+  <div class="bf-progress" id="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span class="bf-progress__bar" id="progressBar"></span>
+  </div>
+
+  <header class="bf-top">
+    <a class="bf-logo" href="../">HAWAREE<sup>®</sup></a>
+    <span class="bf-count" id="stepCount" aria-live="polite"></span>
+  </header>
+
+  <main class="bf-stage" id="stage"></main>
+
+  <nav class="bf-nav" aria-label="Question navigation">
+    <button type="button" class="bf-nav__btn" id="navPrev" aria-label="Previous question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+    </button>
+    <button type="button" class="bf-nav__btn" id="navNext" aria-label="Next question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+  </nav>
+
+  <script src="flow-data.js"></script>
+  <script src="engine.js"></script>
+  <script src="brief.js"></script>
+</body>
+</html>

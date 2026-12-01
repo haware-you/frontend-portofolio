@@ -64,7 +64,7 @@ Neighbouring sections use different backgrounds, so each one reads as a new chap
 - **Write plainly.** Short sentences and active voice. Avoid filler like "worth noting".
 - **English on the site. Indonesian in the WhatsApp message template,** because that's what clients type in.
 - **Never invent proof.** No made-up client logos, "trusted by" grids, review stars, testimonials, or numbers like "1,000 companies".
-- **No prices, durations or revision counts** unless Hawaree has confirmed them. The FAQ answers say "it depends" and promise a price before work starts.
+- **No prices, durations or revision counts** unless Hawaree has confirmed them. The FAQ answers say "it depends" and promise a price before work starts. The one exception is the estimate page (`brief/`), which shows a range from the price table in `brief/flow-data.js`. Until `pricing.confirmed` is `true`, that page shows a "Sample numbers" notice.
 - **Spine sentence:** a customer opens a phone, looks for one thing, and either messages you or leaves. Every section should serve that moment; if it doesn't, cut it or rewrite it.
 - **Job title: "UI designer & front-end developer".** Use it in the page title, link previews and the About intro. Don't use "UI/UX" until at least one case study shows real user research or testing (who used it, what they struggled with, what changed).
 - **Only claim services that are offered.** Don't claim "brand identity" work unless Hawaree actually does it. Facts on the page so far: clients in Jakarta and Depok, design and code by Hawaree.
@@ -117,3 +117,16 @@ These all broke at least once. Check them after any layout change.
 - Look at the result in **Safari** as well as Chrome. Most of the bugs above showed up only in Safari.
 - Open one FAQ answer and scroll to the footer.
 - Tap "Chat on WhatsApp" on a real phone after deploying.
+
+## Price estimate (`brief/`)
+
+A one-question-per-screen questionnaire that ends with a price range, a timeline, ideas for the client's business, and a WhatsApp button carrying all the answers.
+
+- **`brief/flow-data.js` is the single source of truth:** questions, options, branching, ideas (`tip`), pre-ticked features (`adds`), Indonesian WhatsApp labels (`wa`) and the price table. Change the flow there, nowhere else.
+- **`brief/engine.js`** turns answers into the path, progress, estimate, ideas and WhatsApp message. Both pages use it.
+- **`brief/index.html`** is what clients see. Linked from the FAQ price answer and from Contact.
+- **`brief/flow.html`** is an internal map of the flow (`noindex`, not linked from the site). Click a node to inspect it; click answers in the panel to run a what-if and see the path and the estimate.
+- **Prices in `pricing` are placeholders.** Replace them with real rates, then set `pricing.confirmed: true` to remove the notice.
+- Progress counts questions on the path the current answers lead to, so it can shrink or grow when an answer changes a branch.
+- Ideas must stay generic and honest: no promised results, no numbers, and only services Hawaree offers (no logo or brand design).
+- The questionnaire is in English like the site; the WhatsApp message is in Indonesian.
