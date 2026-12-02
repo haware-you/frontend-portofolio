@@ -15,6 +15,8 @@ Portfolio of **Abdullah Shidqi Hawari** (Hawaree): websites designed and built b
 - **Details:** custom cursor, film grain, chapter counter rail, full-screen menu
 - **Responsive and accessible:** top-bar layout on mobile; keyboard focus scrolls the horizontal section to the focused project; respects `prefers-reduced-motion`; WebGL falls back to plain images
 
+- **Price estimate (`brief/`):** a one-question-per-screen questionnaire in Bahasa Indonesia or English, with a progress bar, branching per business type, live ideas, and an estimate that is sent on WhatsApp. `brief/flow.html` maps the whole flow as a node canvas with a what-if simulator. Both read `brief/flow-data.js`; see DESIGN.md.
+
 ## Adding a project
 
 1. Capture a full-page screenshot at 1440px wide and save it as `img/works/<name>-full.jpg` (aim for under ~300 KB).

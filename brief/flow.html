@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Brief Flow | Hawaree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="flow.css" />
+</head>
+<body>
+  <header class="fl-bar">
+    <div class="fl-bar__title">
+      <strong>Brief flow</strong>
+      <span>What-if map of the estimate questionnaire</span>
+    </div>
+    <div class="fl-bar__tools">
+      <button type="button" class="fl-tool" id="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" class="fl-tool" id="zoomIn" aria-label="Zoom in">+</button>
+      <button type="button" class="fl-tool" id="fit">Fit</button>
+      <button type="button" class="fl-tool" id="relayout">Tidy</button>
+      <button type="button" class="fl-tool" id="resetSim">Reset what-if</button>
+      <a class="fl-tool fl-tool--accent" href="./" target="_blank" rel="noopener">Open questionnaire ↗</a>
+    </div>
+  </header>
+
+  <main class="fl-canvas" id="canvas" aria-label="Flow canvas. Drag to pan, scroll or pinch to zoom.">
+    <div class="fl-world" id="world">
+      <svg class="fl-edges" id="edges" aria-hidden="true"></svg>
+      <div class="fl-nodes" id="nodes"></div>
+    </div>
+  </main>
+
+  <aside class="fl-panel" id="panel" aria-live="polite"></aside>
+
+  <div class="fl-dock">
+    <div class="fl-legend" aria-hidden="true">
+      <span><i class="t-intro"></i>Start</span>
+      <span><i class="t-text"></i>Text</span>
+      <span><i class="t-choice"></i>Pick one</span>
+      <span><i class="t-multi"></i>Pick many</span>
+      <span><i class="t-result"></i>Result</span>
+      <span><i class="t-send"></i>Hand-off</span>
+    </div>
+    <section class="fl-sim" id="sim" aria-live="polite"></section>
+  </div>
+
+  <script src="flow-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="engine.js"></script>
+  <script src="flow.js"></script>
+</body>
+</html>

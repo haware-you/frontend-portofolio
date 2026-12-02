@@ -626,6 +626,9 @@ section { position: relative; }
   line-height: 1.5;
   color: rgba(13, 12, 11, 0.82);
 }
+.faq__link { text-decoration: underline; text-underline-offset: 3px; }
+.faq__link:hover { color: var(--red); }
+.faq__link:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .contact__alt {
   font-size: clamp(0.95rem, 1.3vw, 1.15rem);
   opacity: 0.75;
