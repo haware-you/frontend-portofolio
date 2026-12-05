@@ -1,23 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawaree | UI Designer &amp; Front-end Developer for Small Businesses</title>
-  <meta name="description" content="I design and hand-code websites for small businesses: menus with WhatsApp ordering, school sites and landing pages. See live work and chat on WhatsApp." />
+  <title>Hawaree | UI Designer &amp; Front-end Developer untuk Usaha Kecil</title>
+  <meta name="description" content="Saya mendesain dan menulis kode website untuk usaha kecil: menu dengan order WhatsApp, website sekolah, dan landing page. Lihat karya dan bedah proyeknya, lalu chat di WhatsApp." />
   <meta name="author" content="Abdullah Shidqi Hawari" />
   <meta name="theme-color" content="#e6380f" />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:site_name" content="Hawaree" />
-  <meta property="og:title" content="Hawaree | UI Designer &amp; Front-end Developer for Small Businesses" />
-  <meta property="og:description" content="I design and hand-code websites for small businesses: menus with WhatsApp ordering, school sites and landing pages." />
+  <meta property="og:title" content="Hawaree | UI Designer &amp; Front-end Developer untuk Usaha Kecil" />
+  <meta property="og:description" content="Saya mendesain dan menulis kode website untuk usaha kecil: menu dengan order WhatsApp, website sekolah, dan landing page." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Hawaree | UI Designer &amp; Front-end Developer for Small Businesses" />
-  <meta name="twitter:description" content="I design and hand-code websites for small businesses: menus with WhatsApp ordering, school sites and landing pages." />
+  <meta name="twitter:title" content="Hawaree | UI Designer &amp; Front-end Developer untuk Usaha Kecil" />
+  <meta name="twitter:description" content="Saya mendesain dan menulis kode website untuk usaha kecil: menu dengan order WhatsApp, website sekolah, dan landing page." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Six+Caps&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <!-- Language: Indonesian is in this file; i18n.js swaps in English
+       before anything is split or animated. Runs in <head> so the
+       English page never flashes Indonesian. -->
+  <script src="i18n.js"></script>
 </head>
 <body>
 
@@ -37,11 +43,15 @@
 
   <!-- Side rail -->
   <aside class="rail" id="rail">
-    <button class="rail__burger" id="menuToggle" aria-label="Open menu">
+    <button class="rail__burger" id="menuToggle" aria-label="Buka menu" data-i18n-aria="menuOpen">
       <span></span><span></span><span></span>
     </button>
     <div class="rail__credit">HAWAREE / DESIGN &amp; BUILD</div>
-    <div class="rail__chapter"><span id="chapterNum">01</span>/06</div>
+    <div class="lang" role="group" aria-label="Bahasa" data-i18n-aria="langGroup">
+      <button class="lang__btn" type="button" data-lang="id" lang="id" aria-label="Bahasa Indonesia">ID</button>
+      <button class="lang__btn" type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+    <div class="rail__chapter"><span id="chapterNum">01</span>/07</div>
     <div class="rail__marks">
       <span>✕</span><span>✕</span><span>✕</span>
     </div>
@@ -49,23 +59,24 @@
 
   <!-- Menu overlay -->
   <nav class="menu" id="menu" aria-hidden="true">
-    <button class="menu__close" id="menuClose" aria-label="Close menu">✕</button>
+    <button class="menu__close" id="menuClose" aria-label="Tutup menu" data-i18n-aria="menuClose">✕</button>
     <ul class="menu__list">
       <li><a href="#hero" data-menu-link><span class="menu__idx">01</span><span class="menu__word">Intro</span></a></li>
-      <li><a href="#about" data-menu-link><span class="menu__idx">02</span><span class="menu__word">About</span></a></li>
-      <li><a href="#works" data-menu-link><span class="menu__idx">03</span><span class="menu__word">Works</span></a></li>
-      <li><a href="#services" data-menu-link><span class="menu__idx">04</span><span class="menu__word">Process</span></a></li>
-      <li><a href="#faq" data-menu-link><span class="menu__idx">05</span><span class="menu__word">FAQ</span></a></li>
-      <li><a href="#contact" data-menu-link><span class="menu__idx">06</span><span class="menu__word">Contact</span></a></li>
+      <li><a href="#about" data-menu-link><span class="menu__idx">02</span><span class="menu__word" data-i18n="navAbout">Tentang</span></a></li>
+      <li><a href="#works" data-menu-link><span class="menu__idx">03</span><span class="menu__word" data-i18n="navWorks">Karya</span></a></li>
+      <li><a href="#breakdown" data-menu-link><span class="menu__idx">04</span><span class="menu__word" data-i18n="navCases">Bedah Proyek</span></a></li>
+      <li><a href="#services" data-menu-link><span class="menu__idx">05</span><span class="menu__word" data-i18n="navProcess">Proses</span></a></li>
+      <li><a href="#faq" data-menu-link><span class="menu__idx">06</span><span class="menu__word">FAQ</span></a></li>
+      <li><a href="#contact" data-menu-link><span class="menu__idx">07</span><span class="menu__word" data-i18n="navContact">Kontak</span></a></li>
     </ul>
     <div class="menu__foot">
-      <span>PORTFOLIO © 2026</span>
+      <span data-i18n="menuFoot">PORTOFOLIO © 2026</span>
       <span>✕ ✕ ✕</span>
     </div>
   </nav>
 
   <!-- Persistent WhatsApp button (hidden while Contact is on screen) -->
-  <a class="wa-float" id="waFloat" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link">Chat on WhatsApp</a>
+  <a class="wa-float" id="waFloat" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link" data-i18n="waChat">Chat di WhatsApp</a>
 
   <div id="smooth-wrapper">
     <div id="smooth-content">
@@ -74,10 +85,10 @@
       <section class="hero" id="hero" data-chapter="01">
         <h1 class="hero__title" data-split-chars>HAWAREE</h1>
         <div class="hero__intro">
-          <p class="hero__lede" data-split-lines>I design websites and write the code for them myself. Lately that means a kebab bar's menu, a primary school's admissions site and a matcha shop's homepage.</p>
+          <p class="hero__lede" data-split-lines data-i18n="heroLede">Saya mendesain website dan menulis kodenya sendiri. Proyek terbaru: identitas brand dan website untuk toko brownies, ditambah tiga konsep untuk kedai kebab, sekolah dasar, dan kedai matcha.</p>
           <div class="hero__meta">
-            <span>PORTFOLIO 2026</span>
-            <span>OPEN TO NEW PROJECTS</span>
+            <span data-i18n="heroMeta1">PORTOFOLIO 2026</span>
+            <span data-i18n="heroMeta2">MENERIMA PROYEK BARU</span>
           </div>
         </div>
         <div class="hero__cue" id="heroCue">
@@ -90,9 +101,9 @@
 
       <!-- ============ ABOUT ============ -->
       <section class="about" id="about" data-chapter="02">
-        <h2 class="about__title" data-split-lines>Your customer opens a phone, looks for one thing, then orders or leaves.</h2>
+        <h2 class="about__title" data-split-lines data-i18n="aboutTitle">Pelanggan Anda membuka HP, mencari satu hal, lalu memesan atau pergi.</h2>
         <div class="about__body">
-          <p class="about__lead">I'm Abdullah, a UI designer and front-end developer. I build websites for small businesses in Jakarta and Depok, and I design each one around that moment: the menu, the prices, the admission details. Then I write the code myself, so nothing is a template.</p>
+          <p class="about__lead" data-i18n="aboutLead">Saya Abdullah, UI designer dan front-end developer. Saya membuat website untuk usaha kecil dan mendesain setiap website di sekitar momen itu: menu, harga, info pendaftaran. Lalu saya menulis kodenya sendiri, jadi tidak ada yang pakai template.</p>
         </div>
       </section>
 
@@ -100,14 +111,14 @@
       <section class="stats" data-chapter="02">
         <div class="stats__marquee" aria-hidden="true">
           <div class="stats__marquee-track" id="marqueeTrack">
-            <span>SELECTED WORKS ✕ SELECTED WORKS ✕ SELECTED WORKS ✕ SELECTED WORKS ✕&nbsp;</span>
-            <span>SELECTED WORKS ✕ SELECTED WORKS ✕ SELECTED WORKS ✕ SELECTED WORKS ✕&nbsp;</span>
+            <span data-i18n="marquee">KARYA PILIHAN ✕ KARYA PILIHAN ✕ KARYA PILIHAN ✕ KARYA PILIHAN ✕&nbsp;</span>
+            <span data-i18n="marquee">KARYA PILIHAN ✕ KARYA PILIHAN ✕ KARYA PILIHAN ✕ KARYA PILIHAN ✕&nbsp;</span>
           </div>
         </div>
         <div class="stats__rows">
-          <div class="stats__row" data-split-chars>3 SITES LIVE</div>
-          <div class="stats__row stats__row--outline" data-split-chars>MORE ON THE WAY</div>
-          <div class="stats__row" data-split-chars>DESIGN + CODE</div>
+          <div class="stats__row" data-split-chars data-i18n="stat1">4 WEBSITE LIVE</div>
+          <div class="stats__row stats__row--outline" data-split-chars data-i18n="stat2">1 KLIEN + 3 KONSEP</div>
+          <div class="stats__row" data-split-chars data-i18n="stat3">DESAIN + KODE</div>
         </div>
       </section>
 
@@ -116,68 +127,81 @@
         <div class="works__track" id="worksTrack">
 
           <!-- Live sites: the frame links out. Hover, focus or scrolling it into
-               view plays a full-page screenshot top to bottom (script.js). -->
+               view plays a full-page screenshot top to bottom (script.js).
+               "Lihat breakdown" opens the matching case in #breakdown. -->
           <article class="panel panel--red">
             <span class="panel__num" aria-hidden="true">01</span>
-            <a class="panel__media panel__media--site" href="https://kobab-menu.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Visit the KOBAB website (opens in a new tab)">
+            <a class="panel__media panel__media--site" href="https://kobab-menu.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Buka website konsep KOBAB (tab baru)" data-i18n-aria="kobabAria">
               <span class="browser" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">kobab-menu.vercel.app</span></span>
               <span class="panel__screen">
-                <img class="gl-image" data-preview src="img/works/kobab-full.jpg" alt="Full-page screenshot of the KOBAB menu site: hero, best sellers and the start of the menu" crossorigin="anonymous" />
+                <img class="gl-image" data-preview src="img/works/kobab-full.jpg" alt="Screenshot satu halaman penuh website KOBAB: hero, menu best seller, dan awal daftar menu" data-i18n-alt="kobabAlt" crossorigin="anonymous" />
               </span>
             </a>
             <div class="panel__info">
               <h3 class="panel__title">KOBAB</h3>
-              <p class="panel__cat"><em>Kebab and coffee bar, Jakarta Selatan.</em> Menu with WhatsApp ordering</p>
-              <p class="panel__role">Design + code · 2026</p>
-              <a class="panel__visit" href="https://kobab-menu.vercel.app/" target="_blank" rel="noopener" data-cursor="link">Visit site <span aria-hidden="true">↗</span></a>
+              <p class="panel__cat" data-i18n="kobabCat"><em>Konsep untuk bar kebab dan kopi.</em> Menu dengan order via WhatsApp</p>
+              <p class="panel__role" data-i18n="roleConcept">Konsep · desain + kode · 2026</p>
+              <div class="panel__links">
+                <a class="panel__visit" href="https://kobab-menu.vercel.app/" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="visit">Lihat website</span> <span aria-hidden="true">↗</span></a>
+                <a class="panel__visit panel__case" href="#case-kobab" data-case-link data-cursor="link"><span data-i18n="seeCase">Lihat breakdown</span> <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
           </article>
 
           <article class="panel panel--cream">
             <span class="panel__num" aria-hidden="true">02</span>
-            <a class="panel__media panel__media--site" href="https://website-albayyinah.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Visit the Albayyinah website (opens in a new tab)">
+            <a class="panel__media panel__media--site" href="https://website-albayyinah.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Buka website konsep Albayyinah (tab baru)" data-i18n-aria="albayAria">
               <span class="browser" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">website-albayyinah.vercel.app</span></span>
               <span class="panel__screen">
-                <img class="gl-image" data-preview src="img/works/albayyinah-full.jpg" alt="Full-page screenshot of the SD Al Bayyinah Muhammadiyah homepage" crossorigin="anonymous" />
+                <img class="gl-image" data-preview src="img/works/albayyinah-full.jpg" alt="Screenshot satu halaman penuh homepage SD Al Bayyinah Muhammadiyah" data-i18n-alt="albayAlt" crossorigin="anonymous" />
               </span>
             </a>
             <div class="panel__info">
               <h3 class="panel__title">ALBAYYINAH</h3>
-              <p class="panel__cat"><em>Primary school, Jagakarsa.</em> School profile and admissions</p>
-              <p class="panel__role">Design + code · 2026</p>
-              <a class="panel__visit" href="https://website-albayyinah.vercel.app/" target="_blank" rel="noopener" data-cursor="link">Visit site <span aria-hidden="true">↗</span></a>
+              <p class="panel__cat" data-i18n="albayCat"><em>Konsep untuk sekolah dasar.</em> Profil sekolah dan pendaftaran murid</p>
+              <p class="panel__role" data-i18n="roleConcept">Konsep · desain + kode · 2026</p>
+              <div class="panel__links">
+                <a class="panel__visit" href="https://website-albayyinah.vercel.app/" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="visit">Lihat website</span> <span aria-hidden="true">↗</span></a>
+                <a class="panel__visit panel__case" href="#case-albayyinah" data-case-link data-cursor="link"><span data-i18n="seeCase">Lihat breakdown</span> <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
           </article>
 
           <article class="panel panel--ink">
             <span class="panel__num" aria-hidden="true">03</span>
-            <a class="panel__media panel__media--site" href="https://toko-matcha-beta.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Visit the Toko Matcha website (opens in a new tab)">
+            <a class="panel__media panel__media--site" href="https://toko-matcha-beta.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Buka website konsep Toko Matcha (tab baru)" data-i18n-aria="matchaAria">
               <span class="browser" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">toko-matcha-beta.vercel.app</span></span>
               <span class="panel__screen">
-                <img class="gl-image" data-preview src="img/works/tokomatcha-full.jpg" alt="Full-page screenshot of the Toko Matcha site: hero, flavours, menu and location" crossorigin="anonymous" />
+                <img class="gl-image" data-preview src="img/works/tokomatcha-full.jpg" alt="Screenshot satu halaman penuh website Toko Matcha: hero, varian rasa, menu, dan lokasi" data-i18n-alt="matchaAlt" crossorigin="anonymous" />
               </span>
             </a>
             <div class="panel__info">
               <h3 class="panel__title">TOKO MATCHA</h3>
-              <p class="panel__cat"><em>Matcha drinks shop, Kukusan, Depok.</em> Menu, flavours and location</p>
-              <p class="panel__role">Design + code · 2026</p>
-              <a class="panel__visit" href="https://toko-matcha-beta.vercel.app/" target="_blank" rel="noopener" data-cursor="link">Visit site <span aria-hidden="true">↗</span></a>
+              <p class="panel__cat" data-i18n="matchaCat"><em>Konsep untuk kedai matcha.</em> Menu, varian rasa, dan lokasi</p>
+              <p class="panel__role" data-i18n="roleConcept">Konsep · desain + kode · 2026</p>
+              <div class="panel__links">
+                <a class="panel__visit" href="https://toko-matcha-beta.vercel.app/" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="visit">Lihat website</span> <span aria-hidden="true">↗</span></a>
+                <a class="panel__visit panel__case" href="#case-tokomatcha" data-case-link data-cursor="link"><span data-i18n="seeCase">Lihat breakdown</span> <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
           </article>
 
           <article class="panel panel--cream">
             <span class="panel__num" aria-hidden="true">04</span>
-            <a class="panel__media panel__media--site" href="https://magnis-website-yi5s.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Visit the Magnis website (opens in a new tab)">
+            <a class="panel__media panel__media--site" href="https://magnis-website-yi5s.vercel.app/" target="_blank" rel="noopener" data-cursor="visit" aria-label="Buka website Magnis (tab baru)" data-i18n-aria="magnisAria">
               <span class="browser" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">magnis-website-yi5s.vercel.app</span></span>
               <span class="panel__screen">
-                <img class="gl-image" data-preview src="img/works/magnis-full.jpg" alt="Screenshots of the Magnis Brownies site: logo hero, box unpacking, bake studio steps, flavour menu and build-your-own box" crossorigin="anonymous" />
+                <img class="gl-image" data-preview src="img/works/magnis-full.jpg" alt="Screenshot website Magnis Brownies: logo di hero, membuka box, langkah bake studio, menu rasa, dan susun box sendiri" data-i18n-alt="magnisAlt" crossorigin="anonymous" />
               </span>
             </a>
             <div class="panel__info">
               <h3 class="panel__title">MAGNIS</h3>
-              <p class="panel__cat"><em>Home brownie bakery, Kab. Tangerang.</em> Brand identity, menu and box ordering</p>
-              <p class="panel__role">Brand + design + code · 2026</p>
-              <a class="panel__visit" href="https://magnis-website-yi5s.vercel.app/" target="_blank" rel="noopener" data-cursor="link">Visit site <span aria-hidden="true">↗</span></a>
+              <p class="panel__cat" data-i18n="magnisCat"><em>Toko brownies rumahan, Kab. Tangerang.</em> Identitas brand, menu, dan pemesanan box</p>
+              <p class="panel__role" data-i18n="roleClient">Klien · brand + desain + kode · 2026</p>
+              <div class="panel__links">
+                <a class="panel__visit" href="https://magnis-website-yi5s.vercel.app/" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="visit">Lihat website</span> <span aria-hidden="true">↗</span></a>
+                <a class="panel__visit panel__case" href="#case-magnis" data-case-link data-cursor="link"><span data-i18n="seeCase">Lihat breakdown</span> <span aria-hidden="true">↓</span></a>
+              </div>
             </div>
           </article>
 
@@ -185,111 +209,126 @@
           <article class="panel panel--red panel--last panel--cta">
             <span class="panel__num" aria-hidden="true">05</span>
             <div class="panel__info">
-              <h3 class="panel__title">NEXT: YOUR SITE</h3>
-              <p class="panel__cat"><em>I'm designing and building a few more sites right now.</em></p>
-              <a class="btn-wa" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link">Chat on WhatsApp <span aria-hidden="true">↗</span></a>
+              <h3 class="panel__title" data-i18n="ctaTitle">GILIRAN ANDA</h3>
+              <p class="panel__cat" data-i18n="ctaCat"><em>Saya sedang mendesain dan membangun beberapa website lagi saat ini.</em></p>
+              <a class="btn-wa" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="waChat">Chat di WhatsApp</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
 
         </div>
       </section>
 
+      <!-- ============ BREAKDOWN (case studies) ============
+           One <details> per project, built from cases.js in the page
+           language. Native <details>: works with keyboard and screen
+           readers, and opens even if the animation code fails. -->
+      <section class="cases" id="breakdown" data-chapter="04">
+        <header class="cases__head">
+          <p class="cases__pre"><em data-i18n="casesPre">Bagaimana tiap website dibuat</em></p>
+          <h2 class="cases__giant" data-split-chars aria-hidden="true" data-i18n="casesGiant">BEDAH PROYEK</h2>
+          <h2 class="visually-hidden" data-i18n="navCases">Bedah Proyek</h2>
+          <p class="cases__lede" data-i18n="casesLede">Persona, referensi, alur pengerjaan, masalah yang diselesaikan, dan peluncurannya. Buka satu proyek untuk melihat breakdown-nya.</p>
+          <p class="cases__note" data-i18n="casesNote"><strong>Konsep</strong> adalah proyek mandiri tanpa klien, dibuat untuk melatih dan menunjukkan cara kerja saya. <strong>Klien</strong> adalah proyek berbayar.</p>
+        </header>
+        <div class="cases__list" id="casesList"></div>
+      </section>
+
       <!-- ============ SERVICES ============ -->
-      <section class="services" id="services" data-chapter="04">
-        <h2 class="services__giant" data-split-chars aria-hidden="true">PROCESS</h2>
-        <p class="services__lede"><em>How a project runs, from your first message to launch.</em></p>
+      <section class="services" id="services" data-chapter="05">
+        <h2 class="services__giant" data-split-chars aria-hidden="true" data-i18n="processGiant">PROSES</h2>
+        <p class="services__lede"><em data-i18n="processLede">Alur sebuah proyek, dari pesan pertama sampai website tayang.</em></p>
         <ol class="services__list">
           <li class="services__item">
             <span class="services__idx">01</span>
             <div class="services__body">
-              <h3 class="services__name">Talk</h3>
-              <p class="services__desc">We chat on WhatsApp about your business, your customers and what the site needs to do. I ask for your logo, photos and any text you already have.</p>
+              <h3 class="services__name" data-i18n="p1Name">Ngobrol</h3>
+              <p class="services__desc" data-i18n="p1Desc">Kita ngobrol di WhatsApp soal usaha Anda, pelanggan Anda, dan apa yang harus dikerjakan website-nya. Saya minta logo, foto, dan teks yang sudah Anda punya.</p>
             </div>
-            <span class="services__note"><em>brief · goals · your content</em></span>
+            <span class="services__note"><em data-i18n="p1Note">brief · tujuan · konten Anda</em></span>
           </li>
           <li class="services__item">
             <span class="services__idx">02</span>
             <div class="services__body">
-              <h3 class="services__name">Design</h3>
-              <p class="services__desc">I start from what your customers look for first, like the menu, prices or admission details, and design each page around it. You see the design and ask for changes before I build anything.</p>
+              <h3 class="services__name" data-i18n="p2Name">Desain</h3>
+              <p class="services__desc" data-i18n="p2Desc">Saya mulai dari hal yang pertama dicari pelanggan, seperti menu, harga, atau info pendaftaran, lalu mendesain tiap halaman di sekitarnya. Anda melihat desainnya dan bisa minta perubahan sebelum saya mulai membangun.</p>
             </div>
-            <span class="services__note"><em>customer first · layout · your feedback</em></span>
+            <span class="services__note"><em data-i18n="p2Note">pelanggan dulu · layout · masukan Anda</em></span>
           </li>
           <li class="services__item">
             <span class="services__idx">03</span>
             <div class="services__body">
-              <h3 class="services__name">Build</h3>
-              <p class="services__desc">I write the HTML, CSS and JavaScript by hand, add motion where it helps, and test every page on a phone as well as a laptop.</p>
+              <h3 class="services__name" data-i18n="p3Name">Bangun</h3>
+              <p class="services__desc" data-i18n="p3Desc">Saya menulis HTML, CSS, dan JavaScript sendiri, menambahkan animasi di tempat yang membantu, dan mengetes setiap halaman di HP maupun laptop.</p>
             </div>
-            <span class="services__note"><em>hand-written code · GSAP · mobile first</em></span>
+            <span class="services__note"><em data-i18n="p3Note">kode tulis tangan · GSAP · mobile first</em></span>
           </li>
           <li class="services__item">
             <span class="services__idx">04</span>
             <div class="services__body">
-              <h3 class="services__name">Launch</h3>
-              <p class="services__desc">I put the site live, check every link and WhatsApp button on a real phone, and walk you through the finished site.</p>
+              <h3 class="services__name" data-i18n="p4Name">Tayang</h3>
+              <p class="services__desc" data-i18n="p4Desc">Saya menayangkan website, mengecek setiap link dan tombol WhatsApp di HP asli, lalu menjelaskan website yang sudah jadi kepada Anda.</p>
             </div>
-            <span class="services__note"><em>live link · checks · handover</em></span>
+            <span class="services__note"><em data-i18n="p4Note">link live · pengecekan · serah terima</em></span>
           </li>
         </ol>
       </section>
 
       <!-- ============ FAQ ============ -->
-      <section class="faq" id="faq" data-chapter="05">
+      <section class="faq" id="faq" data-chapter="06">
         <h2 class="faq__giant" data-split-chars aria-hidden="true">FAQ</h2>
         <div class="faq__grid">
         <div class="faq__side">
-          <h2 class="faq__title">Questions clients ask</h2>
-          <p class="faq__ask">Don't see your question? Ask me on WhatsApp.</p>
-          <a class="btn-wa btn-wa--small" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link">Ask on WhatsApp <span aria-hidden="true">↗</span></a>
+          <h2 class="faq__title" data-i18n="faqTitle">Pertanyaan yang sering ditanyakan</h2>
+          <p class="faq__ask" data-i18n="faqAsk">Pertanyaan Anda tidak ada di sini? Tanya saya di WhatsApp.</p>
+          <a class="btn-wa btn-wa--small" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="faqBtn">Tanya di WhatsApp</span> <span aria-hidden="true">↗</span></a>
         </div>
         <div class="faq__list">
           <details class="faq__item">
-            <summary class="faq__q">How much does a website cost?</summary>
-            <p class="faq__a">It depends on how many pages and features you need. <a class="faq__link" href="brief/">Answer 10 short questions</a> for a price range, then send it to me on WhatsApp. You get the exact price before any work starts.</p>
+            <summary class="faq__q" data-i18n="q1">Berapa biaya pembuatan website?</summary>
+            <p class="faq__a" data-i18n="a1">Tergantung jumlah halaman dan fitur yang dibutuhkan. <a class="faq__link" href="brief/">Jawab 10 pertanyaan singkat</a> untuk melihat kisaran harga, lalu kirim ke saya lewat WhatsApp. Harga pastinya Anda dapat sebelum pekerjaan dimulai.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">How long does it take?</summary>
-            <p class="faq__a">It depends on the size of the site and how quickly your logo, photos and text are ready. You get a timeline together with the price.</p>
+            <summary class="faq__q" data-i18n="q2">Berapa lama pengerjaannya?</summary>
+            <p class="faq__a" data-i18n="a2">Tergantung besar website-nya dan seberapa cepat logo, foto, dan teks Anda siap. Jadwalnya saya kirim bersama harga.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">What do I need to prepare?</summary>
-            <p class="faq__a">Your business name, your logo if you have one, photos of your products or place, and the information you want on the site. If you are missing something, we can work it out together.</p>
+            <summary class="faq__q" data-i18n="q3">Apa yang perlu saya siapkan?</summary>
+            <p class="faq__a" data-i18n="a3">Nama usaha, logo kalau ada, foto produk atau tempat, dan informasi yang ingin ditampilkan. Kalau ada yang belum ada, kita cari jalannya bersama.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">Can I ask for changes?</summary>
-            <p class="faq__a">Yes. You see the design before I build it, and we agree on rounds of changes before work starts.</p>
+            <summary class="faq__q" data-i18n="q4">Bisa minta revisi?</summary>
+            <p class="faq__a" data-i18n="a4">Bisa. Anda melihat desainnya sebelum saya membangunnya, dan kita sepakati jumlah putaran revisi sebelum pekerjaan dimulai.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">Do you use templates or website builders?</summary>
-            <p class="faq__a">No. I design each site for the business it belongs to and write the code by hand.</p>
+            <summary class="faq__q" data-i18n="q5">Pakai template atau website builder?</summary>
+            <p class="faq__a" data-i18n="a5">Tidak. Setiap website saya desain khusus untuk usahanya dan kodenya saya tulis sendiri.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">Will it work on phones?</summary>
-            <p class="faq__a">Yes. Most of your customers will open it on a phone, so I design for phones first and test on real ones.</p>
+            <summary class="faq__q" data-i18n="q6">Apakah bisa dibuka dengan baik di HP?</summary>
+            <p class="faq__a" data-i18n="a6">Bisa. Sebagian besar pelanggan Anda akan membukanya di HP, jadi saya mendesain untuk HP lebih dulu dan mengetesnya di HP asli.</p>
           </details>
           <details class="faq__item">
-            <summary class="faq__q">Can customers order through the site?</summary>
-            <p class="faq__a">Yes. On the KOBAB site, customers pick items from the menu and the order is sent to the shop on WhatsApp. I can set up the same for your business.</p>
+            <summary class="faq__q" data-i18n="q7">Bisa terima pesanan lewat website?</summary>
+            <p class="faq__a" data-i18n="a7">Bisa. Di konsep KOBAB, pelanggan memilih menu dan pesanannya dikirim ke WhatsApp toko sebagai teks yang rapi. Alur yang sama bisa saya buat untuk usaha Anda.</p>
           </details>
         </div>
         </div>
       </section>
 
       <!-- ============ CONTACT ============ -->
-      <section class="contact" id="contact" data-chapter="06">
-        <p class="contact__pre"><em>Have a website to build?</em></p>
-        <h2 class="contact__title" data-split-chars>LET'S TALK</h2>
+      <section class="contact" id="contact" data-chapter="07">
+        <p class="contact__pre"><em data-i18n="contactPre">Punya website yang mau dibuat?</em></p>
+        <h2 class="contact__title" data-split-chars data-i18n="contactTitle">AYO NGOBROL</h2>
         <div class="contact__links">
           <div class="contact__actions">
-            <a class="btn-wa btn-wa--large" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link">Chat on WhatsApp <span aria-hidden="true">↗</span></a>
-            <p class="contact__hint">WhatsApp opens with the message on the right already written. Fill in what you know and press send.</p>
-            <a class="contact__alt" href="brief/" data-cursor="link">or get a price estimate first (2 minutes)</a>
-            <a class="contact__alt" href="https://www.instagram.com/hawaree_yu/" target="_blank" rel="noopener" data-cursor="link">or DM @hawaree_yu on Instagram</a>
+            <a class="btn-wa btn-wa--large" href="https://wa.me/6285314851480?text=Halo%20Hawaree%2C%20saya%20mau%20ngobrol%20soal%20website.%0A%0ANama%20usaha%3A%0AJenis%20usaha%3A%0AWebsite%20untuk%20apa%3F%20%28menu%20%26%20order%20%2F%20profil%20usaha%20%2F%20sekolah%20%2F%20lainnya%29%3A%0ASudah%20punya%20logo%20%26%20foto%3F%20%28sudah%20%2F%20belum%29%3A%0ATarget%20selesai%3A%0AKisaran%20budget%20%28opsional%29%3A" target="_blank" rel="noopener" data-cursor="link"><span data-i18n="waChat">Chat di WhatsApp</span> <span aria-hidden="true">↗</span></a>
+            <p class="contact__hint" data-i18n="contactHint">WhatsApp akan terbuka dengan pesan di samping sudah tertulis. Isi yang Anda tahu, lalu tekan kirim.</p>
+            <a class="contact__alt" href="brief/" data-cursor="link" data-i18n="contactBrief">atau cek kisaran harga dulu (2 menit)</a>
+            <a class="contact__alt" href="https://www.instagram.com/hawaree_yu/" target="_blank" rel="noopener" data-cursor="link" data-i18n="contactIg">atau DM @hawaree_yu di Instagram</a>
           </div>
           <figure class="wa-preview">
-            <figcaption class="wa-preview__label">Your message</figcaption>
-            <p class="wa-preview__bubble">Halo Hawaree, saya mau ngobrol soal website.
+            <figcaption class="wa-preview__label" data-i18n="waLabel">Pesan Anda</figcaption>
+            <p class="wa-preview__bubble" lang="id">Halo Hawaree, saya mau ngobrol soal website.
 
 Nama usaha:
 Jenis usaha:
@@ -302,7 +341,7 @@ Kisaran budget (opsional):</p>
         <footer class="contact__foot">
           <span>© 2026 HAWAREE</span>
           <span class="contact__marks">✕ ✕ ✕</span>
-          <span>DESIGNED &amp; BUILT BY ABDULLAH SHIDQI HAWARI</span>
+          <span data-i18n="footBy">DIDESAIN &amp; DIBANGUN OLEH ABDULLAH SHIDQI HAWARI</span>
         </footer>
       </section>
 
@@ -314,6 +353,7 @@ Kisaran budget (opsional):</p>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="cases.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

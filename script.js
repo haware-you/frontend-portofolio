@@ -5,6 +5,11 @@
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
+/* Language: swap in English (if chosen) before anything is measured or
+   split. Indonesian is already in the HTML. See i18n.js. */
+const L10N = window.HW_LANG || { lang: 'id', t: () => '', apply() {} };
+L10N.apply();
+
 /* Landing page with a preloader — always start at the top.
    clearScrollMemory stops ScrollTrigger re-applying the old scroll
    position on refresh() after reloads. */
@@ -104,7 +109,12 @@ function introReveal() {
       ['.hero__meta', '.hero__cue', '.hero__scrollhint', '.rail'],
       { autoAlpha: 0, y: 18, stagger: 0.08, duration: 0.7, ease: 'power3.out' },
       '-=0.6'
-    );
+    )
+    // a shared link to one case study (…/#case-magnis) opens it
+    .call(() => {
+      const c = location.hash.startsWith('#case-') && document.querySelector(location.hash);
+      if (c) openCase(c, true);
+    });
 }
 
 gsap.set(preloader, { clipPath: 'inset(0 0 0% 0)' });
@@ -346,11 +356,11 @@ if (!isTouch && !reducedMotion) {
   document.querySelectorAll('[data-cursor="visit"]').forEach((el) => {
     el.addEventListener('mouseenter', () => {
       cursor.classList.add('is-visit');
-      label.textContent = 'VISIT';
+      label.textContent = L10N.t('cursorVisit');
     });
     el.addEventListener('mouseleave', () => cursor.classList.remove('is-visit'));
   });
-  document.querySelectorAll('a:not([data-cursor="visit"]), button').forEach((el) => {
+  document.querySelectorAll('a:not([data-cursor="visit"]), button, summary').forEach((el) => {
     el.addEventListener('mouseenter', () => cursor.classList.add('is-link'));
     el.addEventListener('mouseleave', () => cursor.classList.remove('is-link'));
   });
@@ -553,6 +563,42 @@ window.addEventListener('resize', () => {
     fitSiteFrames();
     ScrollTrigger.refresh();
   }, 250);
+});
+
+/* ---------- Breakdown (case studies) ----------
+   Native <details>: the browser handles open/close and keyboard. Here we
+   only re-measure the page, fade the content in, and keep the row in
+   view when a long case is closed from inside it. */
+document.querySelectorAll('.case').forEach((c) => {
+  c.addEventListener('toggle', () => {
+    ScrollTrigger.refresh();
+    if (c.open) {
+      if (!reducedMotion) {
+        gsap.fromTo(
+          c.querySelectorAll('.case__facts, .case__block'),
+          { y: 30, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'all' }
+        );
+      }
+    } else if (c.getBoundingClientRect().top < 0) {
+      smoother.scrollTo(c, false, 'top 70px');
+    }
+  });
+});
+
+/* Open a case and scroll to it (panel links, and #case-… in the URL) */
+function openCase(c, smooth) {
+  if (!c.open) c.open = true; // the toggle handler animates it in
+  ScrollTrigger.refresh();
+  smoother.scrollTo(c, smooth, 'top 60px');
+}
+document.querySelectorAll('[data-case-link]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const c = document.querySelector(a.getAttribute('href'));
+    if (!c) return;
+    e.preventDefault();
+    openCase(c, true);
+  });
 });
 
 /* FAQ answers change the page height when opened or closed */
